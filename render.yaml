@@ -1,0 +1,30 @@
+# Render Blueprint — Chorva Bozori (Next.js + Prisma/SQLite + doimiy disk)
+# Render dashboard → "New +" → "Blueprint" → shu repo ni tanlang; hammasi shu fayldan sozlanadi.
+#
+# MUHIM: doimiy disk (persistent disk) Render'ning pullik instansiyasini talab qiladi
+# (Starter, ~7$/oy). Bepul rejada disk boʻlmaydi va restartda maʼlumot oʻchadi.
+# Bepul demo istasangiz: `plan: free` qiling va pastdagi `disk:` blokini oʻchiring,
+# hamda DATABASE_URL="file:./prisma/dev.db", UPLOADS_DIR ni olib tashlang (maʼlumot vaqtinchalik boʻladi).
+
+services:
+  - type: web
+    name: chorva-bozori
+    runtime: node
+    region: frankfurt
+    plan: starter
+    branch: master
+    autoDeploy: true
+    buildCommand: npm ci --include=dev && npx prisma generate && npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        value: file:/var/data/prod.db
+      - key: UPLOADS_DIR
+        value: /var/data/uploads
+    disk:
+      name: chorva-data
+      mountPath: /var/data
+      sizeGB: 1

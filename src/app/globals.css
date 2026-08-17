@@ -1,26 +1,70 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@theme {
+  /* Prototip mobil breakpointi ≤768px, shuning uchun md 769px dan boshlanadi */
+  --breakpoint-md: 769px;
+  --color-primary: #1878AC;
+  --color-primary-dark: #135E88;
+  --color-primary-soft: #E3F1F9;
+  --color-primary-soft2: #F2F8FC;
+  --color-ink: #182420;
+  --color-body: #4A554E;
+  --color-body2: #47524B;
+  --color-muted: #8B948E;
+  --color-muted2: #98A09A;
+  --color-page: #F4F2EC;
+  --color-line: #ECE9E0;
+  --color-line2: #E1DED4;
+  --color-input: #ECEAE2;
+  --color-input2: #F1EFE8;
+  --color-cell: #F7F6F1;
+  --color-danger: #E5484D;
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  background: #F4F2EC;
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  color: #182420;
+  -webkit-font-smoothing: antialiased;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #9AA29B;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+a {
+  color: #1878AC;
+}
+a:hover {
+  color: #135E88;
+}
+
+@keyframes omFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes omUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.anim-fade { animation: omFade 0.18s ease; }
+.anim-fade-fast { animation: omFade 0.15s ease; }
+.anim-up { animation: omUp 0.22s ease; }
+.anim-up-med { animation: omUp 0.2s ease; }
+.anim-up-fast { animation: omUp 0.16s ease; }
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
 }

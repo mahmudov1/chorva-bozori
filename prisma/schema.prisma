@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String
+  tgUsername    String         @unique
+  phone         String
+  verified      Boolean        @default(false)
+  rating        Float          @default(0)
+  reviews       Int            @default(0)
+  memberSince   Int
+  isMe          Boolean        @default(false)
+  balance       Int            @default(0)
+  listings      Listing[]
+  services      Service[]
+  favorites     Favorite[]
+  transactions  Transaction[]
+  buyerChats    Conversation[] @relation("buyer")
+  sellerChats   Conversation[] @relation("seller")
+}
+
+model Listing {
+  id            String         @id
+  title         String
+  price         Int            @default(0)
+  category      String
+  region        String
+  description   String         @default("")
+  params        String         @default("[]")
+  images        String         @default("[]")
+  badge         String?
+  status        String         @default("active")
+  views         Int            @default(0)
+  gender        String?
+  vaccinated    Boolean        @default(false)
+  createdAt     DateTime       @default(now())
+  seller        User           @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  sellerId      String
+  favorites     Favorite[]
+  conversations Conversation[]
+  reports       Report[]
+}
+
+model Service {
+  id          String   @id
+  title       String
+  category    String
+  region      String
+  price       Int      @default(0)
+  priceUnit   String   @default("")
+  description String   @default("")
+  media       String   @default("[]")
+  badge       String?
+  status      String   @default("active")
+  views       Int      @default(0)
+  createdAt   DateTime @default(now())
+  provider    User     @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  providerId  String
+}
+
+model Favorite {
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  listingId String
+
+  @@id([userId, listingId])
+}
+
+model Transaction {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  amount    Int
+  type      String
+  note      String   @default("")
+  createdAt DateTime @default(now())
+}
+
+model Conversation {
+  id        String    @id @default(cuid())
+  buyer     User      @relation("buyer", fields: [buyerId], references: [id], onDelete: Cascade)
+  buyerId   String
+  seller    User      @relation("seller", fields: [sellerId], references: [id], onDelete: Cascade)
+  sellerId  String
+  listing   Listing?  @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  listingId String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now()) @updatedAt
+  messages  Message[]
+
+  @@unique([buyerId, sellerId, listingId])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  conversationId String
+  fromMe         Boolean
+  text           String
+  read           Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+}
+
+model Report {
+  id        String   @id @default(cuid())
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  listingId String
+  reason    String
+  comment   String   @default("")
+  createdAt DateTime @default(now())
+}
